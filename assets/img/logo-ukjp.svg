@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 264" role="img" aria-label="Lambang Universitas Kurnia Jaya Persada">
+  <path d="M40 18H200V148C200 184 166 206 120 214C74 206 40 184 40 148Z" fill="#ffffff" stroke="#101010" stroke-width="6"/>
+  <path d="M50 28H190V146C190 176 160 196 120 203C80 196 50 176 50 146Z" fill="#015B66" stroke="#101010" stroke-width="3"/>
+  <path d="M62 64Q120 16 178 64Q120 42 62 64Z" fill="#D9A43B" stroke="#101010" stroke-width="3"/>
+  <rect x="66" y="76" width="108" height="64" rx="7" fill="#D9A43B" stroke="#101010" stroke-width="3"/>
+  <path d="M74 84C94 77 110 79 118 86V134C110 128 94 126 74 132Z" fill="#ffffff" stroke="#101010" stroke-width="3"/>
+  <path d="M166 84C146 77 130 79 122 86V134C130 128 146 126 166 132Z" fill="#ffffff" stroke="#101010" stroke-width="3"/>
+  <path d="M96 92C100 100 103 106 103 112L99 121L93 121L89 112C89 106 92 100 96 92Z" fill="#D9A43B" stroke="#101010" stroke-width="2"/>
+  <path d="M96 104V118" stroke="#101010" stroke-width="2"/>
+  <circle cx="144" cy="106" r="13" fill="#D9A43B" stroke="#101010" stroke-width="2"/>
+  <ellipse cx="144" cy="106" rx="6" ry="13" fill="none" stroke="#101010" stroke-width="2"/>
+  <path d="M131 106H157" stroke="#101010" stroke-width="2"/>
+  <g stroke="#101010" stroke-width="3" stroke-linecap="round">
+    <path d="M62 150H178"/><path d="M66 160H174"/><path d="M70 170H170"/><path d="M78 180H162"/><path d="M92 190H148"/>
+  </g>
+  <g fill="#ffffff" stroke="#101010" stroke-width="3">
+    <path d="M120 138C127 146 127 154 120 160C113 154 113 146 120 138Z"/>
+    <path d="M120 138C127 146 127 154 120 160C113 154 113 146 120 138Z" transform="rotate(45 120 162)"/>
+    <path d="M120 138C127 146 127 154 120 160C113 154 113 146 120 138Z" transform="rotate(90 120 162)"/>
+    <path d="M120 138C127 146 127 154 120 160C113 154 113 146 120 138Z" transform="rotate(135 120 162)"/>
+    <path d="M120 138C127 146 127 154 120 160C113 154 113 146 120 138Z" transform="rotate(180 120 162)"/>
+    <path d="M120 138C127 146 127 154 120 160C113 154 113 146 120 138Z" transform="rotate(225 120 162)"/>
+    <path d="M120 138C127 146 127 154 120 160C113 154 113 146 120 138Z" transform="rotate(270 120 162)"/>
+    <path d="M120 138C127 146 127 154 120 160C113 154 113 146 120 138Z" transform="rotate(315 120 162)"/>
+  </g>
+  <circle cx="120" cy="162" r="10" fill="#D9A43B" stroke="#101010" stroke-width="3"/>
+  <path d="M50 214L32 206L26 234L42 242Z" fill="#ffffff" stroke="#101010" stroke-width="4"/>
+  <path d="M50 214L42 224L42 242Z" fill="#D9A43B" stroke="#101010" stroke-width="2"/>
+  <path d="M190 214L208 206L214 234L198 242Z" fill="#ffffff" stroke="#101010" stroke-width="4"/>
+  <path d="M190 214L198 224L198 242Z" fill="#D9A43B" stroke="#101010" stroke-width="2"/>
+  <path d="M50 214C82 226 158 226 190 214L198 242C160 254 80 254 42 242Z" fill="#ffffff" stroke="#101010" stroke-width="4"/>
+  <text x="120" y="231" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="12" font-weight="700" letter-spacing="1" fill="#101010">UNIVERSITAS</text>
+  <text x="120" y="246" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="12" font-weight="700" letter-spacing="1" fill="#101010">KURNIA JAYA PERSADA</text>
+</svg>

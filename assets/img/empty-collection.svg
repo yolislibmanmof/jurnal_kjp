@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 170" role="img" aria-label="Belum ada koleksi">
+  <path d="M20 142H200" stroke="#0E7C8C" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round" opacity=".55"/>
+  <g stroke="#01333B" stroke-width="3">
+    <rect x="60" y="60" width="26" height="80" rx="4" fill="#0E7C8C" transform="rotate(-8 73 100)"/>
+    <rect x="92" y="52" width="26" height="88" rx="4" fill="#FF9600"/>
+    <rect x="124" y="64" width="24" height="76" rx="4" fill="#F0BC01" transform="rotate(7 136 102)"/>
+  </g>
+  <g stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity=".85">
+    <path d="M98 66H112"/><path d="M98 76H112"/><path d="M98 124H112"/>
+  </g>
+  <g stroke="#01333B" stroke-width="3" stroke-linecap="round" opacity=".5">
+    <path d="M66 74H80" transform="rotate(-8 73 100)"/><path d="M66 126H80" transform="rotate(-8 73 100)"/>
+    <path d="M130 78H142" transform="rotate(7 136 102)"/><path d="M130 126H142" transform="rotate(7 136 102)"/>
+  </g>
+  <circle cx="152" cy="92" r="30" fill="#EAF4F6" fill-opacity=".92" stroke="#015B66" stroke-width="6"/>
+  <path d="M173 114L193 134" stroke="#015B66" stroke-width="9" stroke-linecap="round"/>
+  <path d="M138 82C141 74 148 70 155 70" stroke="#ffffff" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <g stroke="#F0BC01" stroke-width="4" stroke-linecap="round">
+    <path d="M40 34V46"/><path d="M34 40H46"/>
+    <path d="M186 40V50"/><path d="M181 45H191"/>
+    <path d="M28 104V114"/><path d="M23 109H33"/>
+  </g>
+  <circle cx="196" cy="70" r="3.5" fill="#0E7C8C"/>
+  <circle cx="52" cy="60" r="3" fill="#FF9600"/>
+</svg>

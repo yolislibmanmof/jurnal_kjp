@@ -258,9 +258,15 @@ class Core
         if (preg_match('#^https?://#i', $c)) return $c;
         return KJP_JURNAL_UP_URL . $c;
     }
+
+    /** [FIX] docUrl tahan skema: samakan ke https bila situs berjalan di HTTPS. */
     public static function docUrl(int $id, bool $dl = false): string
     {
-        return SWB . 'index.php?p=jurnal_prodi&doc=' . $id . ($dl ? '&dl=1' : '');
+        $base = SWB;
+        if (preg_match('#^http://#i', $base) && !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') {
+            $base = preg_replace('#^http://#i', 'https://', $base);
+        }
+        return $base . 'index.php?p=jurnal_prodi&doc=' . $id . ($dl ? '&dl=1' : '');
     }
 
     /** Hitung dibaca — dedup per session 30 menit */

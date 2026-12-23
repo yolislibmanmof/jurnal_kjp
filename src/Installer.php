@@ -218,14 +218,12 @@ class Installer
         return true;
     }
 
-    /** Proteksi upload: tolak skrip & listing. php_flag dibungkus IfModule agar aman di PHP-FPM. */
+    /** Proteksi upload: tolak skrip & listing. Tanpa direktif Options (anti-500 di hosting ketat). */
     private static function htaccess(): string
     {
         return <<<HT
 # Proteksi folder upload Jurnal Prodi KJP — jangan eksekusi skrip apa pun
-Options -Indexes -ExecCGI
-
-<FilesMatch "\\.(?i:php|phtml|php[0-9]|phar|cgi|pl|py|sh|asp|aspx|jsp|html|htm|shtml|svg)$">
+<FilesMatch "\.(?i:php|phtml|php[0-9]|phar|cgi|pl|py|sh|asp|aspx|jsp|html|htm|shtml|svg)$">
   Require all denied
 </FilesMatch>
 

@@ -1,4 +1,5 @@
-/* Jurnal Prodi KJP — Engine flipbook 3D (PDF.js → canvas → buku 2 halaman) */
+/* Jurnal Prodi KJP — Engine flipbook 3D (PDF.js → canvas → buku 2 halaman)
+   FINAL: semua fitur lama dipertahankan + perbaikan (anti-macet) + pengayaan. */
 window.KJPFlip = (function () {
   'use strict';
   var CFG = window.KJP || {};
@@ -7,6 +8,8 @@ window.KJPFlip = (function () {
   var aspect = 0.72, pageW = 0, pageH = 0, vp1 = null, cache = new Map(), token = 0, isOpen = false;
   var DPR = Math.min(window.devicePixelRatio || 1, 2);
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // [BARU] pengaman unduh + ingat halaman
+  var curTask = null, watchdog = null, lastTick = 0, curUrl = '';
 
   function el() {
     return {
@@ -23,9 +26,10 @@ window.KJPFlip = (function () {
   function loadScript(src) {
     return new Promise(function (res, rej) {
       var s = document.createElement('script');
-      var tm = setTimeout(function () { rej(new Error('timeout')); }, 15000);
-      s.src = src; s.onload = function () { clearTimeout(tm); res(); };
-      s.onerror = function () { clearTimeout(tm); rej(new Error('gagal memuat ' + src)); };
+      var tm = setTimeout(function () { s.remove(); rej(new Error('timeout')); }, 15000);
+      s.src = src;
+      s.onload = function () { clearTimeout(tm); res(); };
+      s.onerror = function () { clearTimeout(tm); s.remove(); rej(new Error('gagal memuat ' + src)); };
       document.head.appendChild(s);
     });
   }
@@ -180,6 +184,7 @@ window.KJPFlip = (function () {
     e.prev.disabled = cur === 0;
     e.next.disabled = cur >= spreads.length - 1;
     e.zoomLbl.textContent = Math.round(zoom * 100) + '%';
+    savePage(); // [BARU] ingat halaman terakhir
   }
 
   async function setZoom(d) {
@@ -195,26 +200,55 @@ window.KJPFlip = (function () {
     if (text) e.loadText.textContent = text;
   }
 
-  function showError(err, url) {
+  /* ── [BARU] Pengaya: ingat halaman, watchdog anti-macet, format MB ── */
+  function fmtMB(n) { return (n / 1048576).toFixed(1).replace('.', ',') + ' MB'; }
+  function pageKey() { return 'kjpFlipPage:' + curUrl; }
+  function savePage() { try { if (curUrl) localStorage.setItem(pageKey(), String(cur)); } catch (e) {} }
+  function loadPage() { try { var v = parseInt(localStorage.getItem(pageKey()), 10); return isNaN(v) ? 0 : v; } catch (e) { return 0; } }
+  function disarmWatchdog() { if (watchdog) { clearInterval(watchdog); watchdog = null; } }
+  function armWatchdog(url) {
+    disarmWatchdog(); lastTick = Date.now();
+    watchdog = setInterval(function () {
+      if (Date.now() - lastTick > 30000) { // 30 detik tanpa progres → jangan macet abadi
+        disarmWatchdog();
+        if (curTask) { try { curTask.destroy(); } catch (e) {} curTask = null; }
+        showError(new Error('Server tidak mengirim data selama 30 detik (timeout). Periksa koneksi/hosting.'), url, true);
+      }
+    }, 3000);
+  }
+  function gotoSpread(s) {
+    if (busy || !pdf) return;
+    cur = Math.min(Math.max(0, s), spreads.length - 1); token++;
+    showSpread(cur);
+  }
+
+  function showError(err, url, canRetry) {
     var e = el();
     e.loading.style.display = 'flex';
     var spin = e.loading.querySelector('.kjp-spinner'); if (spin) spin.style.display = 'none';
     e.loadText.textContent = 'Gagal memuat dokumen.';
-    var br = document.createElement('br');
-    var sm = document.createElement('small');
-    sm.style.opacity = '.7';
+    var sm = document.createElement('small'); sm.style.opacity = '.7';
     sm.textContent = String(err && err.message || err);
-    e.loadText.appendChild(br); e.loadText.appendChild(sm);
-    var old = e.loading.querySelector('a'); if (old) old.remove();
-    var a = document.createElement('a');
-    a.className = 'kjp-btn'; a.href = url; a.target = '_blank'; a.rel = 'noopener';
-    a.textContent = 'Buka di tab baru';
-    e.loading.appendChild(a);
+    e.loadText.appendChild(document.createElement('br')); e.loadText.appendChild(sm);
+    var old = e.loading.querySelector('.kjp-err-a'); if (old) old.remove();
+    var wrap = document.createElement('div'); wrap.className = 'kjp-err-a';
+    wrap.style.cssText = 'display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;justify-content:center';
+    if (canRetry) {
+      var rb = document.createElement('button'); rb.className = 'kjp-btn'; rb.type = 'button'; rb.textContent = 'Coba lagi';
+      rb.addEventListener('click', function () { open(url, e.title.textContent, { dl: e.dl.href }); });
+      wrap.appendChild(rb);
+    }
+    var a = document.createElement('a'); a.className = 'kjp-btn kjp-btn-ghost';
+    a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Buka di tab baru';
+    wrap.appendChild(a);
+    e.loading.appendChild(wrap);
   }
 
   async function open(url, title, opts) {
+    if (!url) return;
     if (isOpen) close();
     isOpen = true; token++;
+    curUrl = url;
     var e = el();
     e.modal.hidden = false; document.body.classList.add('kjp-lock');
     e.title.textContent = title || 'Dokumen';
@@ -226,32 +260,45 @@ window.KJPFlip = (function () {
     try {
       await loadPdfJs();
       setLoading(true, 'Mengunduh dokumen…');
-      var task = window.pdfjsLib.getDocument({ url: url, cMapUrl: CFG.cmap, cMapPacked: true });
-      task.onProgress = function (p) {
+      curTask = window.pdfjsLib.getDocument({
+        url: url, cMapUrl: CFG.cmap, cMapPacked: true,
+        isEvalSupported: false,        // lebih aman
+        disableAutoFetch: true,        // hanya ambil chunk yang perlu → sedikit request paralel
+        rangeChunkSize: 262144         // 256KB per request
+      });
+      armWatchdog(url);
+      curTask.onProgress = function (p) {
+        lastTick = Date.now();
         if (p && p.total) setLoading(true, 'Mengunduh dokumen… ' + Math.round(p.loaded / p.total * 100) + '%');
+        else if (p && p.loaded) setLoading(true, 'Mengunduh dokumen… ' + fmtMB(p.loaded));
       };
-      pdf = await task.promise;
+      pdf = await curTask.promise;
+      disarmWatchdog(); curTask = null;
       N = pdf.numPages;
       var p1 = await pdf.getPage(1);
       vp1 = p1.getViewport({ scale: 1 });
       aspect = vp1.width / vp1.height;
       computeSize();
       spreads = buildSpreads(N);
+      cur = Math.min(Math.max(0, loadPage()), spreads.length - 1); // [BARU] pulihkan halaman terakhir
       setLoading(true, 'Merender halaman…');
-      await showSpread(0);
+      await showSpread(cur);
       setLoading(false);
     } catch (err) {
-      showError(err, url);
+      disarmWatchdog(); curTask = null;
+      showError(err, url, true);
     }
   }
 
   function close() {
     var e = el();
     token++; isOpen = false; busy = false;
+    savePage(); disarmWatchdog();
+    if (curTask) { try { curTask.destroy(); } catch (err) {} curTask = null; }
     e.modal.hidden = true;
     document.body.classList.remove('kjp-lock');
     if (document.fullscreenElement) document.exitFullscreen().catch(function () {});
-    var old = e.loading.querySelector('a'); if (old) old.remove();
+    var old = e.loading.querySelector('.kjp-err-a'); if (old) old.remove();
     var spin = e.loading.querySelector('.kjp-spinner'); if (spin) spin.style.display = '';
     if (pdf) { try { pdf.destroy(); } catch (err) {} pdf = null; }
     cache.clear();
@@ -281,6 +328,10 @@ window.KJPFlip = (function () {
       else if (ev.key === 'Escape') close();
       else if (ev.key === '+' || ev.key === '=') setZoom(0.25);
       else if (ev.key === '-') setZoom(-0.25);
+      else if (ev.key === 'PageDown') { ev.preventDefault(); next(); }   // [BARU]
+      else if (ev.key === 'PageUp') { ev.preventDefault(); prev(); }     // [BARU]
+      else if (ev.key === 'Home') { ev.preventDefault(); gotoSpread(0); } // [BARU]
+      else if (ev.key === 'End') { ev.preventDefault(); gotoSpread(spreads.length - 1); } // [BARU]
     });
     var tx = null;
     e.stage.addEventListener('touchstart', function (ev) { tx = ev.touches[0].clientX; }, { passive: true });
